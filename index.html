@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+<title>Pocket Posse 3D</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #8c4d29; color: #fff7ea;
+    font-family: system-ui, sans-serif; height: 100%; }
+  #msg { position: absolute; inset: 0; display: flex; align-items: center;
+    justify-content: center; text-align: center; padding: 24px; font-size: 18px; }
+</style>
+</head>
+<body>
+<div id="msg">Loading Pocket Posse 3D…</div>
+<script>
+  const msg = document.getElementById("msg");
+  if (!("serviceWorker" in navigator)) {
+    msg.textContent = "This game needs a modern browser with service workers enabled.";
+  } else {
+    navigator.serviceWorker.register("sw.js").then(() => {
+      if (navigator.serviceWorker.controller) {
+        location.replace("game.html");
+      } else {
+        // First visit: wait until the worker controls this page, then go.
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          location.replace("game.html");
+        });
+        setTimeout(() => {
+          if (!navigator.serviceWorker.controller) location.reload();
+        }, 4000);
+      }
+    }).catch((e) => {
+      msg.textContent = "Could not start the loader: " + e;
+    });
+  }
+</script>
+</body>
+</html>
